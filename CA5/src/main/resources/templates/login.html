@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in · ScreenLog</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<main class="auth-shell">
+    <a class="brand auth-brand" th:href="@{/catalog}"><span class="brand-mark">S</span> ScreenLog</a>
+    <section class="auth-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Pick up where you left off.</h1>
+        <p class="muted">Sign in to keep your watchlist close.</p>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form id="login-form" data-cy="login-form" th:action="@{/login}" method="post" class="stack-form">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required data-cy="email-input">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required data-cy="password-input">
+            <button class="button button-primary button-wide" type="submit" data-cy="login-submit">Log in</button>
+        </form>
+        <p class="auth-switch">New to ScreenLog? <a th:href="@{/register}">Create an account</a></p>
+    </section>
+    <p class="auth-footnote">A small space for everything you want to watch.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`matches the approved LoginForm snapshot 1`] = `
+<form
+  aria-label="Login form"
+  onSubmit={[Function]}
+>
+  <label
+    htmlFor="react-login-email"
+  >
+    Email
+  </label>
+  <input
+    autoComplete="email"
+    id="react-login-email"
+    name="email"
+    onChange={[Function]}
+    type="email"
+    value=""
+  />
+  <label
+    htmlFor="react-login-password"
+  >
+    Password
+  </label>
+  <input
+    autoComplete="current-password"
+    id="react-login-password"
+    name="password"
+    onChange={[Function]}
+    type="password"
+    value=""
+  />
+  <button
+    type="submit"
+  >
+    Log in
+  </button>
+</form>
+`;

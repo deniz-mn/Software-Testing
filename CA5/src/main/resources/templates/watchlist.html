@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My watchlist · ScreenLog</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main class="page-shell inner-page">
+    <section class="watchlist-heading">
+        <div><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h1>My watchlist<span>.</span></h1>
+            <p class="muted">A little list of stories for now, later, and someday.</p></div>
+        <a class="button button-dark" th:href="@{/catalog}">＋ Discover more</a>
+    </section>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}" role="status"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}" role="alert"></div>
+    <section class="watchlist-list" th:if="${!#lists.isEmpty(items)}">
+        <article class="watchlist-row" th:each="item : ${items}" th:attr="data-cy='watchlist-item',data-title-id=${item.title.id}">
+            <div class="watchlist-poster" aria-hidden="true"><span th:text="${item.title.contentType + ' · ' + item.title.genre}">Genre</span><strong th:text="${item.title.title}">Title</strong></div>
+            <div class="watchlist-main"><h2 th:text="${item.title.title}">Title</h2>
+                <p class="movie-meta" th:text="${item.title.contentType + ' · ' + item.title.genre + ' · ' + item.title.releaseYear + ' · ' + item.title.runtimeMinutes + (item.title.contentType == 'TV Show' ? ' min / ep' : ' min')}">Details</p>
+                <p class="watchlist-synopsis" th:text="${item.title.synopsis}">Synopsis</p>
+            </div>
+            <form class="status-form" th:action="@{/watchlist/{id}/status(id=${item.title.id})}" method="post">
+                <label th:for="${'status-' + item.title.id}">Watch status</label>
+                <select th:id="${'status-' + item.title.id}" name="status" data-cy="status-select">
+                    <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}" th:selected="${status == item.entry.status}">Status</option>
+                </select>
+                <button class="button button-outline button-small" type="submit" data-cy="save-status-button">Save</button>
+            </form>
+        </article>
+    </section>
+    <section class="empty-state watchlist-empty" th:if="${#lists.isEmpty(items)}">
+        <span>＋</span><h2>Your watchlist is waiting.</h2><p>Save a few titles from Discover and they will appear here.</p>
+        <a class="button button-primary" th:href="@{/catalog}">Explore the collection</a>
+    </section>
+</main>
+</body>
+</html>

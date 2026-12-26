@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="topbar" th:fragment="navbar">
+    <a class="brand" th:href="@{/catalog}"><span class="brand-mark">S</span> ScreenLog</a>
+    <div class="nav-links">
+        <a th:href="@{/catalog}">Discover</a>
+        <a th:href="@{/watchlist}" data-cy="watchlist-link">My watchlist</a>
+    </div>
+    <div class="nav-account">
+        <span class="welcome" th:if="${displayName != null}" th:text="|Hi, ${displayName}|">Hi</span>
+        <form th:if="${displayName != null}" th:action="@{/logout}" method="post">
+            <button class="button button-quiet button-small" type="submit" data-cy="logout-button">Log out</button>
+        </form>
+        <a th:if="${displayName == null}" class="button button-quiet button-small" th:href="@{/login}">Log in</a>
+    </div>
+</nav>
+</body>
+</html>

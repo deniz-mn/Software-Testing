@@ -1,0 +1,32 @@
+{
+  "name": "screenlog-testing-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jest, React Testing Library, Snapshot Testing and Cypress tests for ScreenLog",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:unit": "jest --runInBand js-tests/unit",
+    "test:react": "jest --runInBand js-tests/react",
+    "test:watch": "jest --watch",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open"
+  },
+  "devDependencies": {
+    "@babel/core": "7.26.10",
+    "@babel/preset-env": "7.26.9",
+    "@babel/preset-react": "7.25.9",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/user-event": "14.5.2",
+    "babel-jest": "29.7.0",
+    "cypress": "16.5.1",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-test-renderer": "18.3.1"
+  }
+}

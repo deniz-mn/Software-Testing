@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover · ScreenLog</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/title-api.js}"></script>
+    <script defer th:src="@{/js/catalog.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main class="page-shell">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">YOUR PERSONAL SCREEN JOURNAL</p>
+            <h1>Find your next<br><span>great watch.</span></h1>
+            <p class="hero-copy">Explore a hand-picked collection, save what catches your eye, and keep track of every story.</p>
+            <a class="button button-light" th:href="@{/watchlist}">Open my watchlist <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="art-card art-card-back">FRAME<br>AFTER<br>FRAME</div>
+            <div class="art-card art-card-front"><span>◉</span><strong>Stories<br>stay with us.</strong><small>SCREENLOG / 001</small></div>
+            <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+        </div>
+    </section>
+
+    <section class="catalog-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">THE COLLECTION</p><h2>Discover titles</h2></div>
+            <p class="muted" th:text="|${#lists.size(titles)} titles found|">Titles found</p>
+        </div>
+        <div class="alert alert-success" th:if="${success}" th:text="${success}" role="status"></div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form class="search-bar" data-cy="search-form" th:action="@{/catalog}" method="get">
+            <label class="search-input-wrap" for="search-query"><span aria-hidden="true">⌕</span>
+                <input id="search-query" data-cy="search-input" name="q" type="search" placeholder="Search by title, creator, or story..." th:value="${query}">
+            </label>
+            <select name="genre" aria-label="Filter by genre" data-cy="genre-filter">
+                <option value="">All genres</option>
+                <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}" th:selected="${genre == selectedGenre}">Genre</option>
+            </select>
+            <button class="button button-dark" type="submit" data-cy="search-submit">Search</button>
+        </form>
+
+        <div class="movie-grid" th:if="${!#lists.isEmpty(titles)}">
+            <article class="movie-card" th:each="title : ${titles}" th:attr="data-cy='movie-card',data-title-id=${title.id}">
+                <div class="poster" th:classappend="${'poster-' + #strings.toLowerCase(title.genre).replace(' ', '-')}" aria-hidden="true">
+                    <span class="poster-kicker" th:text="${title.contentType + ' · ' + title.genre}">Genre</span>
+                    <strong th:text="${title.title}">Movie title</strong>
+                    <span class="poster-year" th:text="${title.releaseYear}">2024</span>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title-line"><h3 th:text="${title.title}">Title</h3><span class="rating" th:text="${'★ ' + title.rating}">★ 8.0</span></div>
+                    <p class="movie-meta" th:text="${title.contentType + ' · ' + title.genre + ' · ' + title.releaseYear + ' · ' + title.runtimeMinutes + (title.contentType == 'TV Show' ? ' min / ep' : ' min')}">Genre · Year</p>
+                    <div class="movie-actions">
+                        <button class="button button-outline button-small movie-details-button" type="button" th:attr="data-title-id=${title.id}" data-cy="details-button">Quick view</button>
+                        <form th:action="@{/watchlist/{id}(id=${title.id})}" method="post">
+                            <button class="button button-primary button-small" type="submit" th:disabled="${watchlistIds.contains(title.id)}" data-cy="add-watchlist-button"
+                                    th:text="${watchlistIds.contains(title.id) ? 'In watchlist ✓' : '+ Watchlist'}">+ Watchlist</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(titles)}">
+            <span>⌕</span><h3>No titles found</h3><p>Try another title, director, or genre.</p>
+            <a th:href="@{/catalog}">Clear filters</a>
+        </div>
+    </section>
+</main>
+
+<dialog id="movie-dialog" class="movie-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" type="button" aria-label="Close details" data-cy="dialog-close">×</button>
+    <p class="eyebrow">QUICK VIEW</p>
+    <h2 id="dialog-title" data-cy="dialog-title">Movie title</h2>
+    <p id="dialog-meta" class="movie-meta"></p>
+    <p id="dialog-synopsis" class="dialog-synopsis"></p>
+    <p id="dialog-director" class="muted"></p>
+    <p id="dialog-error" class="form-error" role="alert"></p>
+</dialog>
+</body>
+</html>
