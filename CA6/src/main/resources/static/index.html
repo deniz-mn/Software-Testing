@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فهرست کارها</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background: #f3f5f9;
+            color: #202838;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+        main {
+            width: min(100%, 620px);
+            margin: 32px auto;
+            padding: 28px;
+            background: #fff;
+            border: 1px solid #e5e9f0;
+            border-radius: 14px;
+            box-shadow: 0 8px 28px rgba(30, 45, 70, 0.07);
+        }
+        h1 { margin: 0 0 8px; font-size: 1.6rem; }
+        .description { margin: 0 0 24px; color: #657187; }
+        .entry-form { display: flex; gap: 10px; }
+        #task-title {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid #cbd3df;
+            border-radius: 8px;
+            font: inherit;
+        }
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            cursor: pointer;
+        }
+        #add-task { background: #2459c4; color: #fff; }
+        #add-task:hover { background: #1d49a3; }
+        #task-list {
+            display: grid;
+            gap: 10px;
+            margin: 22px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        #task-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e5e9f0;
+            border-radius: 8px;
+        }
+        .task-title { overflow-wrap: anywhere; }
+        .delete-task { flex-shrink: 0; background: #fff0f0; color: #b42318; }
+        .delete-task:hover { background: #ffe0df; }
+        #message { min-height: 1.5em; margin: 14px 0 0; color: #b42318; }
+        @media (max-width: 480px) {
+            main { margin: 8px auto; padding: 20px; }
+            .entry-form { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>فهرست کارها</h1>
+    <p class="description">کارهای روزانه‌تان را اینجا ثبت کنید.</p>
+
+    <form class="entry-form" id="task-form">
+        <input id="task-title" type="text" placeholder="عنوان کار را وارد کنید" autocomplete="off">
+        <button id="add-task" type="submit">افزودن</button>
+    </form>
+
+    <p id="message" role="status" aria-live="polite"></p>
+    <ul id="task-list" aria-label="فهرست کارها"></ul>
+</main>
+
+<script>
+    const taskForm = document.querySelector('#task-form');
+    const titleInput = document.querySelector('#task-title');
+    const taskList = document.querySelector('#task-list');
+    const message = document.querySelector('#message');
+
+    function showMessage(text = '') {
+        message.textContent = text;
+    }
+
+    function createTaskRow(task) {
+        const row = document.createElement('li');
+        row.dataset.id = String(task.id);
+
+        const title = document.createElement('span');
+        title.className = 'task-title';
+        title.textContent = task.title;
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete-task';
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'حذف';
+        deleteButton.addEventListener('click', () => deleteTask(task.id, row));
+
+        row.append(title, deleteButton);
+        return row;
+    }
+
+    async function loadTasks() {
+        try {
+            const response = await fetch('/tasks');
+            if (!response.ok) {
+                throw new Error('دریافت فهرست کارها انجام نشد.');
+            }
+
+            const tasks = await response.json();
+            taskList.replaceChildren(...tasks.map(createTaskRow));
+            showMessage();
+        } catch (error) {
+            showMessage(error.message || 'ارتباط با سرور برقرار نشد.');
+        }
+    }
+
+    taskForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        showMessage();
+
+        try {
+            const response = await fetch('/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: titleInput.value })
+            });
+
+            const task = await response.json().catch(() => null);
+            if (!response.ok) {
+                throw new Error(task?.error || 'افزودن کار انجام نشد.');
+            }
+
+            taskList.append(createTaskRow(task));
+            titleInput.value = '';
+            titleInput.focus();
+        } catch (error) {
+            showMessage(error.message || 'ارتباط با سرور برقرار نشد.');
+        }
+    });
+
+    async function deleteTask(id, row) {
+        showMessage();
+
+        try {
+            const response = await fetch(`/tasks/${id}`, { method: 'DELETE' });
+            if (response.status === 204) {
+                row.remove();
+                return;
+            }
+
+            const errorBody = await response.json().catch(() => null);
+            throw new Error(errorBody?.error || 'حذف کار انجام نشد.');
+        } catch (error) {
+            showMessage(error.message || 'ارتباط با سرور برقرار نشد.');
+        }
+    }
+
+    loadTasks();
+</script>
+</body>
+</html>

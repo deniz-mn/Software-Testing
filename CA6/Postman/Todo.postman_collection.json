@@ -1,0 +1,133 @@
+{
+  "info": {
+    "name": "Todo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create task",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"  Buy a book  \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"createdTask\");",
+              "",
+              "pm.test(\"POST creates a task and returns JSON\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "pm.test(\"The new task has a positive integer ID and the trimmed title\", function () {",
+              "    const task = pm.response.json();",
+              "    const submitted = JSON.parse(pm.request.body.raw);",
+              "    pm.expect(task).to.be.an(\"object\");",
+              "    pm.expect(Number.isSafeInteger(task.id)).to.be.true;",
+              "    pm.expect(task.id).to.be.above(0);",
+              "    pm.expect(task.title).to.equal(submitted.title.trim());",
+              "    pm.collectionVariables.set(\"createdTask\", JSON.stringify(task));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List tasks",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"GET returns a JSON array of tasks\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "    const tasks = pm.response.json();",
+              "    pm.expect(tasks).to.be.an(\"array\");",
+              "    tasks.forEach(function (task) {",
+              "        pm.expect(Number.isSafeInteger(task.id)).to.be.true;",
+              "        pm.expect(task.id).to.be.above(0);",
+              "        pm.expect(task.title).to.be.a(\"string\");",
+              "        pm.expect(task.title.trim()).not.to.be.empty;",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"The task created in step 1 occurs exactly once by ID\", function () {",
+              "    const saved = pm.collectionVariables.get(\"createdTask\");",
+              "    pm.expect(saved, \"Run Create task first\").to.be.a(\"string\");",
+              "    const created = JSON.parse(saved);",
+              "    const matches = pm.response.json().filter(task => task.id === created.id);",
+              "    pm.expect(matches).to.deep.equal([created]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject a missing title",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"POST without a title returns Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"The response explains the validation error and contains no task\", function () {",
+              "    pm.response.to.be.json;",
+              "    pm.expect(pm.response.json()).to.deep.equal({ error: \"Title is required\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
